@@ -1,0 +1,280 @@
+SPRING BOOT + GROOVY + SPOCK BEGINNER PRACTICAL GUIDE
+========================
+
+OBJECTIVE
+
+Create a simple Calculator application using Java and test its
+functionality using Groovy + Spock.
+
+STEP 1 - CREATE A SPRING BOOT PROJECT
+
+1.  Open Spring Tool Suite (STS).
+2.  Select File -> New -> Spring Starter Project.
+3.  Enter project name: SpockMiniDemo.
+4.  Select Maven as the project type.
+5.  Select Java as the language.
+6.  Select Java 21.
+7.  Add Spring Web dependency.
+8.  Click Finish.
+
+Purpose: Create the basic Spring Boot project where we will write and
+test our Java program.
+
+STEP 2 - CREATE THE JAVA APPLICATION
+
+1.  Inside src/main/java, create the package: com.example.demo.service
+2.  Create a Java class named: CalculatorService.java
+3.  Add the following code:
+
+JAVA CODE:
+
+package com.example.demo.service;
+
+import org.springframework.stereotype.Service;
+
+@Service public class CalculatorService {
+
+    public int add(int a, int b) {
+        return a + b;
+    }
+
+    public int subtract(int a, int b) {
+        return a - b;
+    }
+
+}
+
+Purpose: This Java class contains the actual application logic that we
+want to test.
+
+Examples: add(10, 20) -> 30 subtract(20, 10) -> 10
+
+STEP 3 - ADD DEPENDENCIES AND PLUGINS IN pom.xml
+
+Open pom.xml.
+
+A. JAVA VERSION
+
+Keep Java version 21 inside the properties section:
+
+<java.version>21</java.version>
+
+B. SPOCK DEPENDENCY
+
+Add this inside the existing section:
+
+org.spockframework spock-core 2.5-groovy-5.0 test
+
+Purpose: Provides the Spock testing framework. This version uses the
+Groovy 5 line.
+
+C. GMAVENPLUS PLUGIN
+
+Add this inside -> :
+
+org.codehaus.gmavenplus gmavenplus-plugin 3.0.2 21 addTestSources
+compileTests
+
+Purpose: Helps Maven recognize and compile Groovy test files.
+
+D. MAVEN SUREFIRE PLUGIN
+
+Add this inside -> :
+
+org.apache.maven.plugins maven-surefire-plugin **/*Spec.class
+**/*Test.class **/*Tests.class
+
+Purpose: Helps Maven discover and execute our Spock specification
+classes.
+
+IMPORTANT: - Keep the Java version and Groovy target bytecode aligned
+with Java 21. - Use a Spock artifact whose Groovy version matches the
+Groovy compiler line. - The above configuration is the setup used in
+this practical.
+
+STEP 4 - UPDATE THE MAVEN PROJECT
+
+1.  Save pom.xml.
+2.  Right-click the project.
+3.  Select Maven -> Update Project.
+4.  Select Force Update if required.
+5.  Click OK.
+6.  Wait for Maven to download the required dependencies.
+
+Purpose: Downloads the libraries and applies the updated Maven
+configuration.
+
+If Maven shows a warning about a profile named “pom.xml”: - Open the
+Maven Run Configuration. - Check the Profiles field. - Remove “pom.xml”
+if it was entered there by mistake. - Keep the Goals field for commands
+such as “clean test”.
+
+STEP 5 - CREATE THE GROOVY TEST FILE
+
+1.  Inside src/test, create a folder named: groovy
+2.  Inside groovy, create the package: com.example.demo.service
+3.  Create a file named: CalculatorSpec.groovy
+
+Project structure:
+
+SpockMiniDemo | +– src | +– main | | | +– java | | | +–
+com.example.demo.service | | | +– CalculatorService.java | +– test | +–
+groovy | +– com.example.demo.service | +– CalculatorSpec.groovy
+
+Purpose: Java files contain application logic. Groovy files contain our
+Spock test cases.
+
+STEP 6 - WRITE THE FIRST SPOCK TEST
+
+Inside CalculatorSpec.groovy, write:
+
+GROOVY CODE:
+
+package com.example.demo.service
+
+import spock.lang.Specification
+
+class CalculatorSpec extends Specification {
+
+    def "should add two numbers"() {
+
+        given:
+        def calculator = new CalculatorService()
+
+        when:
+        def result = calculator.add(10, 20)
+
+        then:
+        result == 30
+    }
+
+}
+
+UNDERSTAND THE IMPORTANT LINES:
+
+1.  import spock.lang.Specification Imports Spock’s Specification base
+    class.
+
+2.  class CalculatorSpec extends Specification Makes this class a Spock
+    specification so Spock can run its test methods.
+
+3.  def “should add two numbers”() Defines a Groovy test method with a
+    readable description.
+
+4.  given: Prepares the objects and initial conditions required for the
+    test.
+
+5.  def calculator = new CalculatorService() Creates the
+    CalculatorService object.
+
+6.  when: Performs the action that we want to test.
+
+7.  def result = calculator.add(10, 20) Calls the addition method and
+    stores its result.
+
+8.  then: Verifies whether the actual result matches the expected
+    result.
+
+9.  result == 30 Checks that the result is equal to 30. A false
+    condition makes the test fail.
+
+GIVEN - Prepare the test. WHEN - Perform the action. THEN - Verify the
+expected result.
+
+STEP 7 - EXECUTE THE TEST
+
+OPTION 1 - USING STS: 1. Right-click the project. 2. Select Run As ->
+Maven Build. 3. Enter this in the Goals field: clean test 4. Click Run.
+
+OPTION 2 - USING TERMINAL: 1. Open a terminal in the project folder. 2.
+Execute:
+
+mvn clean test
+
+Purpose: Maven compiles the application and Groovy test code, discovers
+the test, and executes it.
+
+STEP 8 - VERIFY THE TEST RESULT
+
+A successful run should show a test summary similar to:
+
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+
+BUILD SUCCESS
+
+Purpose: Confirms that the test executed successfully and the expected
+result was achieved.
+
+To inspect the detailed test report, open: target/surefire-reports/
+
+STEP 9 - INTENTIONALLY CREATE A TEST FAILURE
+
+In CalculatorSpec.groovy, change:
+
+then: result == 30
+
+TO:
+
+then: result == 50
+
+Run the test again:
+
+mvn test
+
+Why does it fail? - The actual result of 10 + 20 is 30. - The test
+expects 50. - The assertion does not match. - Spock reports the failed
+test and Maven reports BUILD FAILURE.
+
+Now correct the assertion back to:
+
+then: result == 30
+
+Run the test again. The test should pass.
+
+COMPLETE PRACTICAL FLOW
+
+1.  Create Spring Boot project.
+2.  Create CalculatorService.java.
+3.  Add Spock dependency in pom.xml.
+4.  Add GMavenPlus plugin to compile Groovy tests.
+5.  Add Maven Surefire plugin to discover and run tests.
+6.  Update the Maven project.
+7.  Create CalculatorSpec.groovy under src/test/groovy.
+8.  Write the test using given, when, and then.
+9.  Run mvn clean test.
+10. Check the test report and Maven output.
+11. Change the expected value to create a failure.
+12. Correct the expected value and run the test again.
+
+IMPORTANT TECHNOLOGIES AND THEIR ROLES
+
+Spring Boot - Framework used to build the application. Java - Language
+used to write the application logic. Groovy - Language used to write the
+test specification. Spock - Testing framework used to write and execute
+readable tests. GMavenPlus - Maven plugin used to compile Groovy test
+sources. Surefire - Maven plugin used to discover and run tests. Maven -
+Build tool used to compile and execute the test workflow.
+
+ONE-LINE EXPLANATION  
+
+“We develop our application using Java, write readable test cases using
+Groovy and Spock, execute them through Maven, and verify whether our
+application behaves as expected.”
+
+BEGINNER REMINDERS
+
+-   CalculatorService.java belongs under src/main/java.
+-   CalculatorSpec.groovy belongs under src/test/groovy.
+-   The test file name ends with Spec.groovy.
+-   The test class extends spock.lang.Specification.
+-   Given prepares, When performs, and Then verifies.
+-   A successful Maven build alone is not enough; check that the test
+    actually ran.
+-   Confirm the test count and inspect target/surefire-reports.
+-   A failed assertion is useful: it shows that the test detected a
+    mismatch.
+-   This first example directly creates CalculatorService with new. It
+    tests the Java method’s logic, not Spring dependency injection or a
+    running web server.
+
+ 
